@@ -1,4 +1,5 @@
-import React, { useMemo, useState, useCallback, useEffect } from "react";
+// src/screens/PercentagesScreen.tsx
+import React, { useState, useCallback, useEffect } from "react";
 import { StyleSheet, View, ScrollView } from "react-native";
 import { Layout, Text, Card, Input, Button } from "@ui-kitten/components";
 import * as Haptics from "expo-haptics";
@@ -11,7 +12,9 @@ export default function PercentagesScreen() {
 
   const maybeHaptic = useCallback(async () => {
     if (!settings.haptics) return;
-    try { await Haptics.selectionAsync(); } catch {}
+    try {
+      await Haptics.selectionAsync();
+    } catch {}
   }, [settings.haptics]);
 
   // 1) Calcular el X% de un número
@@ -50,29 +53,48 @@ export default function PercentagesScreen() {
     setResult2(formatCLNumber(rounded, settings.decimals));
   }, [part, total, settings.decimals, settings.rounding]);
 
-  // 3) Aumentos / Descuentos
+  // ✅ 3) Calcular el total (100%) sabiendo una parte y su %
+  const [knownPart, setKnownPart] = useState(""); // ej: 30
+  const [knownPercent, setKnownPercent] = useState(""); // ej: 15
+  const [resultTotal, setResultTotal] = useState<string | null>(null);
+
+  useEffect(() => {
+    const P = parseCLNumber(knownPart);
+    const p = parseCLNumber(knownPercent);
+
+    if (P === null || p === null || p === 0) {
+      setResultTotal(null);
+      return;
+    }
+
+    const raw = (P * 100) / p; // total
+    const rounded = roundWithMode(raw, settings.decimals, settings.rounding);
+    setResultTotal(formatCLNumber(rounded, settings.decimals));
+  }, [knownPart, knownPercent, settings.decimals, settings.rounding]);
+
+  // 4) Aumentos / Descuentos
   const [baseValue, setBaseValue] = useState("");
   const [discountPercent, setDiscountPercent] = useState("");
   const [isIncrease, setIsIncrease] = useState(false);
-  const [result3, setResult3] = useState<{ final: string; change: string } | null>(null);
+  const [result4, setResult4] = useState<{ final: string; change: string } | null>(null);
 
   useEffect(() => {
     const base = parseCLNumber(baseValue);
     const disc = parseCLNumber(discountPercent);
     if (base === null || disc === null) {
-      setResult3(null);
+      setResult4(null);
       return;
     }
 
     const change = (base * disc) / 100;
     const final = isIncrease ? base + change : base - change;
 
-    const rounded = roundWithMode(final, settings.decimals, settings.rounding);
-    const changeRounded = roundWithMode(change, settings.decimals, settings.rounding);
+    const roundedFinal = roundWithMode(final, settings.decimals, settings.rounding);
+    const roundedChange = roundWithMode(change, settings.decimals, settings.rounding);
 
-    setResult3({
-      final: formatCLNumber(rounded, settings.decimals),
-      change: formatCLNumber(changeRounded, settings.decimals),
+    setResult4({
+      final: formatCLNumber(roundedFinal, settings.decimals),
+      change: formatCLNumber(roundedChange, settings.decimals),
     });
   }, [baseValue, discountPercent, isIncrease, settings.decimals, settings.rounding]);
 
@@ -86,7 +108,7 @@ export default function PercentagesScreen() {
         {/* 1) Calcular el X% de un número */}
         <Card style={styles.card}>
           <Text category="s1" style={styles.cardTitle}>
-            Calcular el X% de un número
+            1) Calcular el X% de una cantidad
           </Text>
           <Text appearance="hint" style={styles.hint}>
             Ej: ¿Cuánto es el 15% de 200?
@@ -106,7 +128,7 @@ export default function PercentagesScreen() {
               onChangeText={setValue1}
               placeholder="200"
               keyboardType="numeric"
-              label="De"
+              label="Total"
               style={styles.input}
             />
           </View>
@@ -134,27 +156,27 @@ export default function PercentagesScreen() {
         {/* 2) ¿Qué % representa X de Y? */}
         <Card style={styles.card}>
           <Text category="s1" style={styles.cardTitle}>
-            ¿Qué % representa X de Y?
+            2) Calcular qué porcentaje representa una cifra
           </Text>
           <Text appearance="hint" style={styles.hint}>
-            Ej: ¿Qué porcentaje es 30 de 150?
+            Ej: ¿Qué % es 40 dentro de 200?
           </Text>
 
           <View style={styles.inputRow}>
             <Input
               value={part}
               onChangeText={setPart}
-              placeholder="30"
+              placeholder="40"
               keyboardType="numeric"
-              label="Parte (X)"
+              label="Parte"
               style={styles.input}
             />
             <Input
               value={total}
               onChangeText={setTotal}
-              placeholder="150"
+              placeholder="200"
               keyboardType="numeric"
-              label="Total (Y)"
+              label="Total"
               style={styles.input}
             />
           </View>
@@ -179,10 +201,58 @@ export default function PercentagesScreen() {
           </Button>
         </Card>
 
-        {/* 3) Aumentos / Descuentos */}
+        {/* ✅ 3) Calcular el total (100%) sabiendo una parte */}
         <Card style={styles.card}>
           <Text category="s1" style={styles.cardTitle}>
-            Aumentos y Descuentos
+            3) Calcular el total (100%) con una parte y su %
+          </Text>
+          <Text appearance="hint" style={styles.hint}>
+            Ej: 30 es el 15% ⇒ Total = 200
+          </Text>
+
+          <View style={styles.inputRow}>
+            <Input
+              value={knownPart}
+              onChangeText={setKnownPart}
+              placeholder="30"
+              keyboardType="numeric"
+              label="Parte"
+              style={styles.input}
+            />
+            <Input
+              value={knownPercent}
+              onChangeText={setKnownPercent}
+              placeholder="15"
+              keyboardType="numeric"
+              label="Porcentaje (%)"
+              style={styles.input}
+            />
+          </View>
+
+          {resultTotal !== null && (
+            <View style={styles.result}>
+              <Text appearance="hint">Total (100%):</Text>
+              <Text category="h6">{resultTotal}</Text>
+            </View>
+          )}
+
+          <Button
+            size="small"
+            appearance="outline"
+            onPress={async () => {
+              await maybeHaptic();
+              setKnownPart("");
+              setKnownPercent("");
+            }}
+          >
+            Limpiar
+          </Button>
+        </Card>
+
+        {/* 4) Aumentos / Descuentos */}
+        <Card style={styles.card}>
+          <Text category="s1" style={styles.cardTitle}>
+            4) Aumentos y Descuentos
           </Text>
           <Text appearance="hint" style={styles.hint}>
             Ej: 200 con 10% de descuento = 180
@@ -234,13 +304,13 @@ export default function PercentagesScreen() {
             />
           </View>
 
-          {result3 && (
+          {result4 && (
             <View style={styles.result}>
               <Text appearance="hint">
-                {isIncrease ? "Aumento" : "Descuento"}: {result3.change}
+                {isIncrease ? "Aumento" : "Descuento"}: {result4.change}
               </Text>
               <Text appearance="hint">Valor final:</Text>
-              <Text category="h6">{result3.final}</Text>
+              <Text category="h6">{result4.final}</Text>
             </View>
           )}
 
@@ -265,30 +335,31 @@ export default function PercentagesScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, padding: 16 },
-  title: { marginBottom: 16, marginTop: 45, textAlign: "center" },
-  card: { borderRadius: 16, marginBottom: 16, padding: 14 },
+  title: { marginBottom: 12, marginTop: 45, textAlign: "center" },
+  card: { borderRadius: 16, marginBottom: 12, padding: 10, marginTop: 20 },
   cardTitle: { marginBottom: 4 },
-  hint: { fontSize: 12, marginBottom: 12 },
+  hint: { fontSize: 12, marginBottom: 16 },
 
   inputRow: {
     flexDirection: "row",
     gap: 12,
-    marginBottom: 12,
+    marginBottom: 16,
   },
   input: { flex: 1 },
 
   toggleRow: {
     flexDirection: "row",
     gap: 12,
-    marginBottom: 12,
+    marginBottom: 16,
   },
   toggleBtn: { flex: 1 },
 
   result: {
-    marginVertical: 12,
-    padding: 12,
+    marginVertical: 13,
+    padding: 13,
     backgroundColor: "rgba(51, 102, 255, 0.08)",
     borderRadius: 12,
     gap: 4,
+    
   },
 });

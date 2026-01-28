@@ -246,7 +246,7 @@ export default function SettingsScreen() {
       >
         <Text category="h4" style={styles.title}>Configuración</Text>
         <Text appearance="hint" style={styles.subtitle}>
-          Personaliza la app a tu gusto
+          Ajusta las preferencias de la aplicación
         </Text>
 
         {/* Apariencia */}
@@ -322,20 +322,6 @@ export default function SettingsScreen() {
             }
           />
 
-          <Row
-            icon="contrast"
-            title="Alto contraste"
-            subtitle="Textos y bordes más marcados"
-            right={
-              <Toggle
-                checked={settings.highContrast}
-                onChange={(checked) => {
-                  maybeHaptic();
-                  patchSettings({ highContrast: checked });
-                }}
-              />
-            }
-          />
         </Card>
 
         {/* Cálculo */}
@@ -387,12 +373,12 @@ export default function SettingsScreen() {
 
           <Row
             icon="information-outline"
-            title="Acerca de"
+            title="Acerca de la aplicación"
             subtitle="Versión y detalles"
             right={<Text style={{ color: hint }}>1.0.0</Text>}
             onPress={() => {
               maybeHaptic();
-              Alert.alert("Acerca de", "Calculadora & Herramientas de estudio.\nVersión: 1.0.0");
+              Alert.alert("Acerca de la aplicación", "Calculadora & Herramientas de estudio.\nVersión: 1.0.0");
             }}
           />
 
@@ -443,15 +429,15 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, paddingHorizontal: 16 },
 
-  title: { marginTop: 4, textAlign: "center" },
-  subtitle: { textAlign: "center", marginTop: 6, marginBottom: 14 },
+  title: { marginBottom: 12, marginTop: 20, textAlign: "center" },
+  subtitle: { textAlign: "center", marginTop: 2, marginBottom: 14 },
 
-  card: { borderRadius: 18, marginBottom: 12, padding: 8 },
-  sectionTitle: { marginBottom: 8, marginLeft: 6 },
+  card: { borderRadius: 16, marginBottom: 12, padding: 10, marginTop: 20 },
+  sectionTitle: { marginBottom: 8, marginLeft: 6, marginTop: 2 },
 
   row: {
-    paddingVertical: 10,
-    paddingHorizontal: 10,
+    paddingVertical: 16,
+    paddingHorizontal: 3,
     borderRadius: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
@@ -459,7 +445,7 @@ const styles = StyleSheet.create({
   rowLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 13,
     flex: 1,
   },
 
@@ -475,7 +461,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
+    alignSelf: "center",   // ✅ centra horizontalmente
+    marginTop: 10,
   },
+
 
   overlay: {
     flex: 1,
@@ -526,4 +515,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
+
 });
