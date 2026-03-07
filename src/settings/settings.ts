@@ -15,7 +15,7 @@ export type AppSettings = {
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  darkMode: true,
+  darkMode: false,
   haptics: true,
   reduceMotion: false,
   highContrast: false,

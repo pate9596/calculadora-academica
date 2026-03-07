@@ -218,9 +218,9 @@ export default function CalculatorScreen() {
       // last es número interno
       const cut = last.slice(0, -1);
       if (cut === "" || cut === "-") {
-        // borra token completo
+       
         next.pop();
-        // si queda operador al final, lo dejamos (ok)
+        
         return next;
       }
 
